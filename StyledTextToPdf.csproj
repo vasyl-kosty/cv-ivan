@@ -8,9 +8,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/avalonia-logo.ico</ApplicationIcon>
     <RootNamespace>StyledTextToPdf</RootNamespace>
-    <AssemblyName>StyledTextToPdf</AssemblyName>
-    <Product>Styled Text to PDF</Product>
-    <Description>Paste styled text and export a PDF that keeps formatting.</Description>
+    <AssemblyName>CV-Ivan</AssemblyName>
+    <Product>CV-Ivan</Product>
+    <AssemblyTitle>CV-Ivan</AssemblyTitle>
+    <Description>Paste styled resume text and export a Francisco-style PDF.</Description>
   </PropertyGroup>
 
   <ItemGroup>

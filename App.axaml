@@ -5,5 +5,14 @@
 
   <Application.Styles>
     <FluentTheme />
+    <Style Selector="TextBlock">
+      <Setter Property="FontFamily" Value="Arial" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="FontFamily" Value="Arial" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="FontFamily" Value="Arial" />
+    </Style>
   </Application.Styles>
 </Application>

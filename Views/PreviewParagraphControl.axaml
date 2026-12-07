@@ -1,7 +1,0 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:StyledTextToPdf.ViewModels"
-             x:Class="StyledTextToPdf.Views.PreviewParagraphControl"
-             x:DataType="vm:PreviewParagraph">
-  <TextBlock x:Name="ParagraphText" TextWrapping="Wrap" Margin="0,0,0,10" />
-</UserControl>
