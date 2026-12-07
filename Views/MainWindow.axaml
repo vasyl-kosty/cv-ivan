@@ -1,0 +1,147 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:StyledTextToPdf.ViewModels"
+        xmlns:views="using:StyledTextToPdf.Views"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        d:DesignWidth="960"
+        d:DesignHeight="680"
+        x:Class="StyledTextToPdf.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Width="960"
+        Height="680"
+        MinWidth="720"
+        MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Styled Text to PDF">
+
+  <Design.DataContext>
+    <vm:MainViewModel />
+  </Design.DataContext>
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+V" Command="{Binding PasteStyledTextCommand}" />
+  </Window.KeyBindings>
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="24">
+    <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,16">
+      <TextBlock Text="Styled Text to PDF"
+                 FontSize="28"
+                 FontWeight="SemiBold" />
+      <TextBlock Text="Paste formatted text from Word, a browser, or another editor. The app keeps bold, italic, underline, size, color, and alignment in the PDF."
+                 TextWrapping="Wrap"
+                 Opacity="0.75" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,20,280" RowDefinitions="Auto,12,*,12,Auto">
+      <DockPanel Grid.Column="0" Grid.ColumnSpan="3" LastChildFill="True">
+        <TextBlock DockPanel.Dock="Left"
+                   Text="Output folder"
+                   VerticalAlignment="Center"
+                   Width="100"
+                   FontWeight="SemiBold" />
+        <Button DockPanel.Dock="Right"
+                Content="Browse…"
+                Margin="8,0,0,0"
+                Command="{Binding BrowseFolderCommand}"
+                MinWidth="100" />
+        <TextBox Text="{Binding OutputFolder}"
+                 Watermark="Choose where PDFs are saved" />
+      </DockPanel>
+
+      <Border Grid.Row="2"
+              Grid.Column="0"
+              Background="#F4F6F8"
+              BorderBrush="#D0D7DE"
+              BorderThickness="1"
+              CornerRadius="8"
+              Padding="16">
+        <Grid RowDefinitions="Auto,*">
+          <DockPanel Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+              <Button Content="Paste styled text"
+                      Command="{Binding PasteStyledTextCommand}"
+                      Classes="accent" />
+              <Button Content="Clear"
+                      Command="{Binding ClearContentCommand}"
+                      IsEnabled="{Binding HasContent}" />
+            </StackPanel>
+            <TextBlock Text="Preview"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
+          </DockPanel>
+
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <Panel MinHeight="280">
+              <TextBlock Text="Press Ctrl+V or use Paste styled text."
+                         Opacity="0.55"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         IsVisible="{Binding !HasContent}" />
+
+              <ItemsControl ItemsSource="{Binding PreviewParagraphs}"
+                            IsVisible="{Binding HasContent}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PreviewParagraph">
+                    <views:PreviewParagraphControl />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Panel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+
+      <StackPanel Grid.Row="2"
+                  Grid.Column="2"
+                  Spacing="14">
+        <Border Background="#F4F6F8"
+                BorderBrush="#D0D7DE"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Export"
+                       FontWeight="SemiBold"
+                       FontSize="16" />
+            <StackPanel Spacing="6">
+              <TextBlock Text="File name" Opacity="0.75" />
+              <TextBox Text="{Binding FileName}"
+                       Watermark="document.pdf" />
+            </StackPanel>
+            <Button Content="Generate PDF"
+                    Command="{Binding GeneratePdfCommand}"
+                    Classes="accent"
+                    HorizontalAlignment="Stretch"
+                    IsEnabled="{Binding HasContent}"
+                    Height="40" />
+            <Button Content="Load sample"
+                    Command="{Binding LoadSampleCommand}"
+                    HorizontalAlignment="Stretch" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="Tips"
+                   FontWeight="SemiBold" />
+        <TextBlock TextWrapping="Wrap" Opacity="0.75" LineHeight="20"
+                   Text="• Copy from Microsoft Word, Google Docs, or a web page&#x0a;• Paste with Ctrl+V&#x0a;• Choose the destination folder&#x0a;• Generate PDF writes the file immediately" />
+      </StackPanel>
+
+      <TextBlock Grid.Row="4"
+                 Grid.Column="0"
+                 Grid.ColumnSpan="3"
+                 Text="{Binding StatusMessage}"
+                 TextWrapping="Wrap"
+                 Opacity="0.85" />
+    </Grid>
+
+    <TextBlock Grid.Row="2"
+               Margin="0,16,0,0"
+               Opacity="0.5"
+               FontSize="12"
+               Text="{Binding LastSavedPath, StringFormat=Last saved: {0}}"
+               IsVisible="{Binding LastSavedPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+  </Grid>
+</Window>
