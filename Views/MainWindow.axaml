@@ -55,7 +55,7 @@
               <StackPanel Grid.Column="1"
                           Orientation="Horizontal"
                           Spacing="8">
-                <Button Content="Paste styled text"
+                <Button Content="Paste"
                         FontFamily="Arial"
                         Command="{Binding PasteStyledTextCommand}"
                         Classes="accent" />
@@ -152,8 +152,7 @@
                     Command="{Binding GeneratePdfCommand}"
                     Classes="accent"
                     HorizontalAlignment="Stretch"
-                    IsEnabled="{Binding HasContent}"
-                    Height="40" />
+                    IsEnabled="{Binding HasContent}" />
             <Button Content="Preview"
                     FontFamily="Arial"
                     Command="{Binding PreviewPdfCommand}"
@@ -171,7 +170,6 @@
                     HorizontalAlignment="Stretch"
                     IsVisible="{Binding HasLastSavedPath}"
                     IsEnabled="True"
-                    Height="36"
                     Click="OnOpenFolderClick" />
           </StackPanel>
         </Border>
