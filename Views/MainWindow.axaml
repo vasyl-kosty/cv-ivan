@@ -21,19 +21,7 @@
     <vm:MainViewModel />
   </Design.DataContext>
 
-  <Grid RowDefinitions="Auto,*,Auto" Margin="24">
-    <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,16">
-      <TextBlock Text="CV-Ivan"
-                 FontFamily="Arial"
-                 FontSize="28"
-                 FontWeight="SemiBold" />
-      <TextBlock Text="Paste or type resume text. Edit freely, then Preview or Generate PDF."
-                 FontFamily="Arial"
-                 TextWrapping="Wrap"
-                 Opacity="0.75" />
-    </StackPanel>
-
-    <Grid Grid.Row="1" ColumnDefinitions="*,20,280" RowDefinitions="Auto,12,*,12,Auto">
+  <Grid Margin="24" ColumnDefinitions="*,20,280" RowDefinitions="Auto,12,*,12,Auto">
       <DockPanel Grid.Column="0" Grid.ColumnSpan="3" LastChildFill="True">
         <TextBlock DockPanel.Dock="Left"
                    Text="Parent folder"
@@ -168,6 +156,5 @@
                 Click="OnOpenPdfClick"
                 ToolTip.Tip="Click to open the PDF" />
       </StackPanel>
-    </Grid>
   </Grid>
 </Window>
