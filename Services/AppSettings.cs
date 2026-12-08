@@ -2,23 +2,32 @@ namespace StyledTextToPdf.Services;
 
 public static class AppSettings
 {
-    private static string SettingsFile =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "CV-Ivan",
-            "parent-folder.txt");
+    private static string SettingsFolder =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CV-Ivan");
 
-    public static string? LoadParentFolder()
+    private static string ParentFolderFile => Path.Combine(SettingsFolder, "parent-folder.txt");
+
+    private static string FileNameFile => Path.Combine(SettingsFolder, "file-name.txt");
+
+    public static string? LoadParentFolder() => ReadSetting(ParentFolderFile);
+
+    public static void SaveParentFolder(string? path) => WriteSetting(ParentFolderFile, path);
+
+    public static string? LoadFileName() => ReadSetting(FileNameFile);
+
+    public static void SaveFileName(string? name) => WriteSetting(FileNameFile, name);
+
+    private static string? ReadSetting(string file)
     {
         try
         {
-            if (!File.Exists(SettingsFile))
+            if (!File.Exists(file))
             {
                 return null;
             }
 
-            var path = File.ReadAllText(SettingsFile).Trim();
-            return string.IsNullOrWhiteSpace(path) ? null : path;
+            var value = File.ReadAllText(file).Trim();
+            return string.IsNullOrWhiteSpace(value) ? null : value;
         }
         catch (IOException)
         {
@@ -30,21 +39,14 @@ public static class AppSettings
         }
     }
 
-    public static void SaveParentFolder(string? path)
+    private static void WriteSetting(string file, string? value)
     {
-        if (string.IsNullOrWhiteSpace(path))
+        if (string.IsNullOrWhiteSpace(value))
         {
             return;
         }
 
-        var file = SettingsFile;
-        var folder = Path.GetDirectoryName(file);
-        if (string.IsNullOrWhiteSpace(folder))
-        {
-            return;
-        }
-
-        Directory.CreateDirectory(folder);
-        File.WriteAllText(file, path.Trim());
+        Directory.CreateDirectory(SettingsFolder);
+        File.WriteAllText(file, value.Trim());
     }
 }

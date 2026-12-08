@@ -5,13 +5,13 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         d:DesignWidth="960"
-        d:DesignHeight="780"
+        d:DesignHeight="640"
         x:Class="StyledTextToPdf.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Width="960"
-        Height="780"
+        Height="640"
         MinWidth="720"
-        MinHeight="640"
+        MinHeight="520"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/avalonia-logo.ico"
         FontFamily="Arial"
@@ -72,7 +72,7 @@
                      FontSize="12"
                      AcceptsReturn="True"
                      TextWrapping="Wrap"
-                     MinHeight="120"
+                     MinHeight="72"
                      Watermark="Paste or type resume markdown / text here…"
                      VerticalContentAlignment="Top" />
           </Grid>
@@ -110,7 +110,7 @@
                      FontSize="12"
                      AcceptsReturn="True"
                      TextWrapping="Wrap"
-                     MinHeight="120"
+                     MinHeight="72"
                      Watermark="Paste or type the job description here…"
                      VerticalContentAlignment="Top" />
           </Grid>

@@ -18,7 +18,7 @@ public partial class MainViewModel : ViewModelBase
     private string _folderName = string.Empty;
 
     [ObservableProperty]
-    private string _fileName = "Francisco.pdf";
+    private string _fileName = AppSettings.LoadFileName() ?? "Francisco.pdf";
 
     [ObservableProperty]
     private string _statusMessage = "Paste or type resume text, then Preview or Generate PDF.";
@@ -73,6 +73,8 @@ public partial class MainViewModel : ViewModelBase
             ? Path.GetDirectoryName(value) ?? string.Empty
             : string.Empty;
     }
+
+    partial void OnFileNameChanged(string value) => AppSettings.SaveFileName(value);
 
     partial void OnFolderNameChanged(string value) => RefreshFolderExists();
 
