@@ -5,13 +5,13 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         d:DesignWidth="960"
-        d:DesignHeight="680"
+        d:DesignHeight="780"
         x:Class="StyledTextToPdf.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Width="960"
-        Height="680"
+        Height="780"
         MinWidth="720"
-        MinHeight="520"
+        MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/avalonia-logo.ico"
         FontFamily="Arial"
@@ -40,39 +40,82 @@
                  Watermark="Choose the parent folder" />
       </DockPanel>
 
-      <Border Grid.Row="2"
-              Grid.Column="0"
-              Background="#F4F6F8"
-              BorderBrush="#D0D7DE"
-              BorderThickness="1"
-              CornerRadius="8"
-              Padding="16">
-        <Grid RowDefinitions="Auto,*">
-          <StackPanel Orientation="Horizontal"
-                      HorizontalAlignment="Right"
-                      Spacing="8"
-                      Margin="0,0,0,12">
-            <Button Content="Paste styled text"
-                    FontFamily="Arial"
-                    Command="{Binding PasteStyledTextCommand}"
-                    Classes="accent" />
-            <Button Content="Clear"
-                    FontFamily="Arial"
-                    Command="{Binding ClearContentCommand}"
-                    IsEnabled="{Binding HasContent}" />
-          </StackPanel>
+      <Grid Grid.Row="2" Grid.Column="0" RowDefinitions="*,12,*">
+        <Border Background="#F4F6F8"
+                BorderBrush="#D0D7DE"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+              <TextBlock Text="Resume"
+                         FontFamily="Arial"
+                         FontWeight="SemiBold"
+                         VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          Spacing="8">
+                <Button Content="Paste styled text"
+                        FontFamily="Arial"
+                        Command="{Binding PasteStyledTextCommand}"
+                        Classes="accent" />
+                <Button Content="Clear"
+                        FontFamily="Arial"
+                        Command="{Binding ClearContentCommand}"
+                        IsEnabled="{Binding HasContent}" />
+              </StackPanel>
+            </Grid>
 
-          <TextBox Grid.Row="1"
-                   Text="{Binding EditorText, Mode=TwoWay}"
-                   FontFamily="Arial"
-                   FontSize="12"
-                   AcceptsReturn="True"
-                   TextWrapping="Wrap"
-                   MinHeight="280"
-                   Watermark="Paste or type resume markdown / text here…"
-                   VerticalContentAlignment="Top" />
-        </Grid>
-      </Border>
+            <TextBox Grid.Row="1"
+                     Text="{Binding EditorText, Mode=TwoWay}"
+                     FontFamily="Arial"
+                     FontSize="12"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinHeight="120"
+                     Watermark="Paste or type resume markdown / text here…"
+                     VerticalContentAlignment="Top" />
+          </Grid>
+        </Border>
+
+        <Border Grid.Row="2"
+                Background="#F4F6F8"
+                BorderBrush="#D0D7DE"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+              <TextBlock Text="Job description"
+                         FontFamily="Arial"
+                         FontWeight="SemiBold"
+                         VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          Spacing="8">
+                <Button Content="Paste"
+                        FontFamily="Arial"
+                        Command="{Binding PasteJobDescriptionCommand}"
+                        Classes="accent" />
+                <Button Content="Clear"
+                        FontFamily="Arial"
+                        Command="{Binding ClearJobDescriptionCommand}"
+                        IsEnabled="{Binding HasJobDescription}" />
+              </StackPanel>
+            </Grid>
+
+            <TextBox Grid.Row="1"
+                     Text="{Binding JobDescriptionText, Mode=TwoWay}"
+                     FontFamily="Arial"
+                     FontSize="12"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinHeight="120"
+                     Watermark="Paste or type the job description here…"
+                     VerticalContentAlignment="Top" />
+          </Grid>
+        </Border>
+      </Grid>
 
       <StackPanel Grid.Row="2"
                   Grid.Column="2"
@@ -135,7 +178,7 @@
                    TextWrapping="Wrap"
                    Opacity="0.75"
                    LineHeight="20"
-                   Text="• Choose a parent folder&#x0a;• Enter a folder name to create under it&#x0a;• Default PDF name is Francisco.pdf&#x0a;• After Generate PDF, use Open PDF / Open folder" />
+                   Text="• Choose a parent folder&#x0a;• Enter a folder name to create under it&#x0a;• Default PDF name is Francisco.pdf&#x0a;• Job description is saved as a .txt file next to the PDF&#x0a;• After Generate PDF, use Open PDF / Open folder" />
       </StackPanel>
 
       <StackPanel Grid.Row="4"

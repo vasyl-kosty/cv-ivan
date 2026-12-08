@@ -27,7 +27,13 @@ public partial class MainViewModel : ViewModelBase
     private string _editorText = string.Empty;
 
     [ObservableProperty]
+    private string _jobDescriptionText = string.Empty;
+
+    [ObservableProperty]
     private bool _hasContent;
+
+    [ObservableProperty]
+    private bool _hasJobDescription;
 
     [ObservableProperty]
     private string _lastSavedPath = string.Empty;
@@ -45,6 +51,11 @@ public partial class MainViewModel : ViewModelBase
     {
         HasContent = !string.IsNullOrWhiteSpace(value);
         _document = StyledDocument.FromPlainText(value ?? string.Empty);
+    }
+
+    partial void OnJobDescriptionTextChanged(string value)
+    {
+        HasJobDescription = !string.IsNullOrWhiteSpace(value);
     }
 
     partial void OnLastSavedPathChanged(string value)
@@ -125,31 +136,80 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private async Task PasteJobDescriptionAsync()
+    {
+        if (ReadClipboardAsync is null)
+        {
+            StatusMessage = "Clipboard access is not available.";
+            return;
+        }
+
+        try
+        {
+            var (html, plain) = await ReadClipboardAsync();
+            var text = !string.IsNullOrWhiteSpace(plain) ? plain : html;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                StatusMessage = "Clipboard is empty. Copy the job description, then paste here.";
+                return;
+            }
+
+            JobDescriptionText = text;
+            StatusMessage = "Job description pasted. It is saved as a .txt file when you generate the PDF.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Paste failed: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
     private void ClearContent()
     {
         EditorText = string.Empty;
         _document = new StyledDocument();
         LastSavedPath = string.Empty;
         LastSavedFolder = string.Empty;
-        StatusMessage = "Content cleared. Paste or type resume text to begin again.";
+        StatusMessage = "Resume cleared. Paste or type resume text to begin again.";
+    }
+
+    [RelayCommand]
+    private void ClearJobDescription()
+    {
+        JobDescriptionText = string.Empty;
+        StatusMessage = "Job description cleared.";
     }
 
     [RelayCommand]
     private void GeneratePdf()
     {
+        string path;
+        string saveFolder;
         try
         {
-            var saveFolder = ResolveSaveFolder(create: true);
-            var path = ExportCurrentPdf(saveFolder, FileName);
+            saveFolder = ResolveSaveFolder(create: true);
+            path = ExportCurrentPdf(saveFolder, FileName);
             LastSavedPath = path;
             // Ensure UI flags update even if path string is unchanged on overwrite.
             HasLastSavedPath = File.Exists(path);
             LastSavedFolder = Path.GetDirectoryName(path) ?? string.Empty;
-            StatusMessage = "PDF saved. Use Open PDF or Open folder in the Export panel.";
         }
         catch (Exception ex)
         {
             StatusMessage = $"Could not generate PDF: {ex.Message}";
+            return;
+        }
+
+        try
+        {
+            var txtPath = WriteJobDescription(saveFolder, path);
+            StatusMessage = txtPath is null
+                ? "PDF saved. Use Open PDF or Open folder in the Export panel."
+                : $"PDF saved. Job description saved to {txtPath}";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"PDF saved, but the job description could not be saved: {ex.Message}";
         }
     }
 
@@ -245,6 +305,19 @@ public partial class MainViewModel : ViewModelBase
         }
 
         return folder;
+    }
+
+    private string? WriteJobDescription(string folder, string pdfPath)
+    {
+        var text = JobDescriptionText ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        var path = Path.Combine(folder, "job-description.txt");
+        File.WriteAllText(path, text);
+        return path;
     }
 
     private string ExportCurrentPdf(string folder, string name)
