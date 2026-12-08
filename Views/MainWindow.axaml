@@ -36,7 +36,7 @@
     <Grid Grid.Row="1" ColumnDefinitions="*,20,280" RowDefinitions="Auto,12,*,12,Auto">
       <DockPanel Grid.Column="0" Grid.ColumnSpan="3" LastChildFill="True">
         <TextBlock DockPanel.Dock="Left"
-                   Text="Output folder"
+                   Text="Parent folder"
                    FontFamily="Arial"
                    VerticalAlignment="Center"
                    Width="100"
@@ -49,7 +49,7 @@
                 MinWidth="100" />
         <TextBox Text="{Binding OutputFolder}"
                  FontFamily="Arial"
-                 Watermark="Choose where PDFs are saved" />
+                 Watermark="Choose the parent folder" />
       </DockPanel>
 
       <Border Grid.Row="2"
@@ -100,10 +100,16 @@
                        FontWeight="SemiBold"
                        FontSize="16" />
             <StackPanel Spacing="6">
+              <TextBlock Text="Folder name" FontFamily="Arial" Opacity="0.75" />
+              <TextBox Text="{Binding FolderName}"
+                       FontFamily="Arial"
+                       Watermark="Enter subfolder name" />
+            </StackPanel>
+            <StackPanel Spacing="6">
               <TextBlock Text="File name" FontFamily="Arial" Opacity="0.75" />
               <TextBox Text="{Binding FileName}"
                        FontFamily="Arial"
-                       Watermark="document.pdf" />
+                       Watermark="Francisco.pdf" />
             </StackPanel>
             <Button Content="Generate PDF"
                     FontFamily="Arial"
@@ -117,6 +123,20 @@
                     Command="{Binding PreviewPdfCommand}"
                     HorizontalAlignment="Stretch"
                     IsEnabled="{Binding HasContent}" />
+            <Button Content="Open PDF"
+                    FontFamily="Arial"
+                    HorizontalAlignment="Stretch"
+                    IsVisible="{Binding HasLastSavedPath}"
+                    IsEnabled="True"
+                    Click="OnOpenPdfClick" />
+            <Button Content="Open folder"
+                    FontFamily="Arial"
+                    Classes="accent"
+                    HorizontalAlignment="Stretch"
+                    IsVisible="{Binding HasLastSavedPath}"
+                    IsEnabled="True"
+                    Height="36"
+                    Click="OnOpenFolderClick" />
           </StackPanel>
         </Border>
 
@@ -127,24 +147,27 @@
                    TextWrapping="Wrap"
                    Opacity="0.75"
                    LineHeight="20"
-                   Text="• Copy from Word, Google Docs, or a web page&#x0a;• Paste or edit text in the editor&#x0a;• Choose the destination folder&#x0a;• Preview opens a PDF; Generate PDF saves it" />
+                   Text="• Choose a parent folder&#x0a;• Enter a folder name to create under it&#x0a;• Default PDF name is Francisco.pdf&#x0a;• After Generate PDF, use Open PDF / Open folder" />
       </StackPanel>
 
-      <TextBlock Grid.Row="4"
-                 Grid.Column="0"
-                 Grid.ColumnSpan="3"
-                 FontFamily="Arial"
-                 Text="{Binding StatusMessage}"
-                 TextWrapping="Wrap"
-                 Opacity="0.85" />
+      <StackPanel Grid.Row="4"
+                  Grid.Column="0"
+                  Grid.ColumnSpan="3"
+                  Spacing="6">
+        <TextBlock FontFamily="Arial"
+                   Text="{Binding StatusMessage}"
+                   TextWrapping="Wrap"
+                   Opacity="0.85" />
+        <Button Classes="link"
+                FontFamily="Arial"
+                HorizontalAlignment="Left"
+                HorizontalContentAlignment="Left"
+                Content="{Binding LastSavedPath}"
+                IsVisible="{Binding HasLastSavedPath}"
+                IsEnabled="True"
+                Click="OnOpenPdfClick"
+                ToolTip.Tip="Click to open the PDF" />
+      </StackPanel>
     </Grid>
-
-    <TextBlock Grid.Row="2"
-               Margin="0,16,0,0"
-               Opacity="0.5"
-               FontFamily="Arial"
-               FontSize="12"
-               Text="{Binding LastSavedPath, StringFormat=Last saved: {0}}"
-               IsVisible="{Binding LastSavedPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
   </Grid>
 </Window>

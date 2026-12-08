@@ -15,7 +15,10 @@ public partial class MainViewModel : ViewModelBase
     private string _outputFolder = GetDefaultOutputFolder();
 
     [ObservableProperty]
-    private string _fileName = $"resume-{DateTime.Now:yyyyMMdd-HHmmss}.pdf";
+    private string _folderName = string.Empty;
+
+    [ObservableProperty]
+    private string _fileName = "Francisco.pdf";
 
     [ObservableProperty]
     private string _statusMessage = "Paste or type resume text, then Preview or Generate PDF.";
@@ -29,6 +32,12 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private string _lastSavedPath = string.Empty;
 
+    [ObservableProperty]
+    private string _lastSavedFolder = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasLastSavedPath;
+
     public Func<Task<IReadOnlyList<IStorageFolder>>>? PickFolderAsync { get; set; }
     public Func<Task<(string? Html, string? Plain)>>? ReadClipboardAsync { get; set; }
 
@@ -36,6 +45,14 @@ public partial class MainViewModel : ViewModelBase
     {
         HasContent = !string.IsNullOrWhiteSpace(value);
         _document = StyledDocument.FromPlainText(value ?? string.Empty);
+    }
+
+    partial void OnLastSavedPathChanged(string value)
+    {
+        HasLastSavedPath = !string.IsNullOrWhiteSpace(value) && File.Exists(value);
+        LastSavedFolder = HasLastSavedPath
+            ? Path.GetDirectoryName(value) ?? string.Empty
+            : string.Empty;
     }
 
     [RelayCommand]
@@ -64,7 +81,7 @@ public partial class MainViewModel : ViewModelBase
             }
 
             OutputFolder = localPath;
-            StatusMessage = $"Output folder set to {OutputFolder}";
+            StatusMessage = $"Parent folder set to {OutputFolder}";
         }
         catch (Exception ex)
         {
@@ -92,7 +109,11 @@ public partial class MainViewModel : ViewModelBase
 
             EditorText = !string.IsNullOrWhiteSpace(plain) ? plain! : html!;
             _document = ClipboardHtmlParser.Parse(html, plain);
-            FileName = $"resume-{DateTime.Now:yyyyMMdd-HHmmss}.pdf";
+            if (string.IsNullOrWhiteSpace(FileName))
+            {
+                FileName = "Francisco.pdf";
+            }
+
             StatusMessage = ResumeMarkdownParser.LooksLikeResume(EditorText)
                 ? "Resume content pasted. You can edit it, then Preview or Generate PDF."
                 : "Content pasted. You can edit it, then Preview or Generate PDF.";
@@ -109,6 +130,7 @@ public partial class MainViewModel : ViewModelBase
         EditorText = string.Empty;
         _document = new StyledDocument();
         LastSavedPath = string.Empty;
+        LastSavedFolder = string.Empty;
         StatusMessage = "Content cleared. Paste or type resume text to begin again.";
     }
 
@@ -117,9 +139,13 @@ public partial class MainViewModel : ViewModelBase
     {
         try
         {
-            var path = ExportCurrentPdf(OutputFolder, FileName);
+            var saveFolder = ResolveSaveFolder(create: true);
+            var path = ExportCurrentPdf(saveFolder, FileName);
             LastSavedPath = path;
-            StatusMessage = $"PDF saved to {path}";
+            // Ensure UI flags update even if path string is unchanged on overwrite.
+            HasLastSavedPath = File.Exists(path);
+            LastSavedFolder = Path.GetDirectoryName(path) ?? string.Empty;
+            StatusMessage = "PDF saved. Use Open PDF or Open folder in the Export panel.";
         }
         catch (Exception ex)
         {
@@ -133,15 +159,92 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             var previewDir = Path.Combine(Path.GetTempPath(), "CV-Ivan", "preview");
-            var previewName = $"preview-{DateTime.Now:yyyyMMdd-HHmmss}.pdf";
+            var previewName = string.IsNullOrWhiteSpace(FileName) ? "Francisco.pdf" : FileName;
             var path = ExportCurrentPdf(previewDir, previewName);
             OpenPdf(path);
-            StatusMessage = $"Preview opened: {path}";
+            StatusMessage = "Preview opened in your PDF viewer.";
         }
         catch (Exception ex)
         {
             StatusMessage = $"Could not open preview: {ex.Message}";
         }
+    }
+
+    // Public so the window can call these from Click handlers.
+    // Avalonia disables Button when ICommand.CanExecute is false; Click avoids that.
+    public void OpenSavedPdf()
+    {
+        if (string.IsNullOrWhiteSpace(LastSavedPath) || !File.Exists(LastSavedPath))
+        {
+            StatusMessage = "No saved PDF to open yet.";
+            return;
+        }
+
+        try
+        {
+            OpenPdf(LastSavedPath);
+            StatusMessage = $"Opened {LastSavedPath}";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Could not open PDF: {ex.Message}";
+        }
+    }
+
+    public void OpenSavedFolder()
+    {
+        var folder = !string.IsNullOrWhiteSpace(LastSavedFolder)
+            ? LastSavedFolder
+            : (!string.IsNullOrWhiteSpace(LastSavedPath) ? Path.GetDirectoryName(LastSavedPath) : null);
+
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+        {
+            StatusMessage = "No saved folder to open yet.";
+            return;
+        }
+
+        try
+        {
+            OpenFolder(folder);
+            StatusMessage = $"Opened folder {folder}";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Could not open folder: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void OpenLastSaved() => OpenSavedPdf();
+
+    [RelayCommand]
+    private void OpenLastSavedFolder() => OpenSavedFolder();
+
+    private string ResolveSaveFolder(bool create)
+    {
+        if (string.IsNullOrWhiteSpace(OutputFolder))
+        {
+            throw new InvalidOperationException("Choose a parent output folder first.");
+        }
+
+        var folder = OutputFolder.Trim();
+        if (!string.IsNullOrWhiteSpace(FolderName))
+        {
+            var safeFolder = FolderName.Trim();
+            foreach (var c in Path.GetInvalidFileNameChars())
+            {
+                safeFolder = safeFolder.Replace(c, '_');
+            }
+
+            folder = Path.Combine(folder, safeFolder);
+        }
+
+        if (create)
+        {
+            Directory.CreateDirectory(folder);
+        }
+
+        return folder;
     }
 
     private string ExportCurrentPdf(string folder, string name)
@@ -152,19 +255,21 @@ public partial class MainViewModel : ViewModelBase
             throw new InvalidOperationException("There is no content to export. Paste or type text first.");
         }
 
+        var pdfName = string.IsNullOrWhiteSpace(name) ? "Francisco.pdf" : name;
+
         if (ResumeMarkdownParser.LooksLikeResume(text))
         {
             var resume = ResumeMarkdownParser.Parse(text);
-            return ResumePdfExporter.Export(resume, folder, name);
+            return ResumePdfExporter.Export(resume, folder, pdfName);
         }
 
         if (!_document.IsEmpty)
         {
-            return StyledPdfExporter.Export(_document, folder, name);
+            return StyledPdfExporter.Export(_document, folder, pdfName);
         }
 
         var fallback = ResumeMarkdownParser.Parse(text);
-        return ResumePdfExporter.Export(fallback, folder, name);
+        return ResumePdfExporter.Export(fallback, folder, pdfName);
     }
 
     private static void OpenPdf(string path)
@@ -186,6 +291,28 @@ public partial class MainViewModel : ViewModelBase
         }
 
         Process.Start("xdg-open", path);
+    }
+
+    private static void OpenFolder(string folder)
+    {
+        // Opening the folder path with UseShellExecute works reliably on Windows.
+        if (OperatingSystem.IsWindows())
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = folder,
+                UseShellExecute = true
+            });
+            return;
+        }
+
+        if (OperatingSystem.IsMacOS())
+        {
+            Process.Start("open", folder);
+            return;
+        }
+
+        Process.Start("xdg-open", folder);
     }
 
     private static string GetDefaultOutputFolder()
