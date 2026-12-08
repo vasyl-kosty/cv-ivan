@@ -12,7 +12,7 @@ public partial class MainViewModel : ViewModelBase
     private StyledDocument _document = new();
 
     [ObservableProperty]
-    private string _outputFolder = GetDefaultOutputFolder();
+    private string _outputFolder = AppSettings.LoadParentFolder() ?? GetDefaultOutputFolder();
 
     [ObservableProperty]
     private string _folderName = string.Empty;
@@ -44,6 +44,14 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private bool _hasLastSavedPath;
 
+    [ObservableProperty]
+    private bool _folderAlreadyExists;
+
+    public MainViewModel()
+    {
+        RefreshFolderExists();
+    }
+
     public Func<Task<IReadOnlyList<IStorageFolder>>>? PickFolderAsync { get; set; }
     public Func<Task<(string? Html, string? Plain)>>? ReadClipboardAsync { get; set; }
 
@@ -64,6 +72,51 @@ public partial class MainViewModel : ViewModelBase
         LastSavedFolder = HasLastSavedPath
             ? Path.GetDirectoryName(value) ?? string.Empty
             : string.Empty;
+    }
+
+    partial void OnFolderNameChanged(string value) => RefreshFolderExists();
+
+    partial void OnOutputFolderChanged(string value)
+    {
+        AppSettings.SaveParentFolder(value);
+        RefreshFolderExists();
+    }
+
+    private void RefreshFolderExists()
+    {
+        var exists = FolderNameExists();
+        FolderAlreadyExists = exists;
+        if (exists)
+        {
+            StatusMessage = $"A folder named \"{FolderName.Trim()}\" already exists.";
+            return;
+        }
+
+        if (StatusMessage.StartsWith("A folder named ", StringComparison.Ordinal))
+        {
+            StatusMessage = "Paste or type resume text, then Preview or Generate PDF.";
+        }
+    }
+
+    private bool FolderNameExists()
+    {
+        if (string.IsNullOrWhiteSpace(FolderName) || string.IsNullOrWhiteSpace(OutputFolder))
+        {
+            return false;
+        }
+
+        try
+        {
+            return Directory.Exists(ResolveSaveFolder(create: false));
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     [RelayCommand]
@@ -185,6 +238,7 @@ public partial class MainViewModel : ViewModelBase
     {
         string path;
         string saveFolder;
+        var folderExisted = FolderAlreadyExists;
         try
         {
             saveFolder = ResolveSaveFolder(create: true);
@@ -203,9 +257,12 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             var txtPath = WriteJobDescription(saveFolder, path);
-            StatusMessage = txtPath is null
+            var saved = txtPath is null
                 ? "PDF saved. Use Open PDF or Open folder in the Export panel."
                 : $"PDF saved. Job description saved to {txtPath}";
+            StatusMessage = folderExisted
+                ? $"Saved into the existing folder. {saved}"
+                : saved;
         }
         catch (Exception ex)
         {

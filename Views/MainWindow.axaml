@@ -135,6 +135,11 @@
               <TextBox Text="{Binding FolderName}"
                        FontFamily="Arial"
                        Watermark="Enter subfolder name" />
+              <TextBlock Text="This folder already exists."
+                         FontFamily="Arial"
+                         Foreground="#9A3412"
+                         TextWrapping="Wrap"
+                         IsVisible="{Binding FolderAlreadyExists}" />
             </StackPanel>
             <StackPanel Spacing="6">
               <TextBlock Text="File name" FontFamily="Arial" Opacity="0.75" />
