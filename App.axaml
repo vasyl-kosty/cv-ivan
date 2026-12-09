@@ -1,24 +1,75 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="StyledTextToPdf.App"
-             RequestedThemeVariant="Light">
+             RequestedThemeVariant="Default">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F3F3F3" />
+          <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="PanelBorderBrush" Color="#E5E5E5" />
+          <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="InputBorderBrush" Color="#D1D1D1" />
+          <SolidColorBrush x:Key="WarningBrush" Color="#9D5D00" />
+          <SolidColorBrush x:Key="LinkBrush" Color="#005FB8" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="AppBackgroundBrush" Color="#202020" />
+          <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#2C2C2C" />
+          <SolidColorBrush x:Key="PanelBorderBrush" Color="#3D3D3D" />
+          <SolidColorBrush x:Key="InputBackgroundBrush" Color="#2C2C2C" />
+          <SolidColorBrush x:Key="InputBorderBrush" Color="#8A8A8A" />
+          <SolidColorBrush x:Key="WarningBrush" Color="#FCE100" />
+          <SolidColorBrush x:Key="LinkBrush" Color="#60CDFF" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
 
   <Application.Styles>
     <FluentTheme />
     <Style Selector="TextBlock">
       <Setter Property="FontFamily" Value="Arial" />
     </Style>
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+    </Style>
     <Style Selector="TextBox">
       <Setter Property="FontFamily" Value="Arial" />
+      <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+    </Style>
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
     </Style>
     <Style Selector="Button">
       <Setter Property="FontFamily" Value="Arial" />
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="Border.surface">
+      <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PanelBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+    </Style>
+    <Style Selector="TextBlock.warning">
+      <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
     </Style>
     <Style Selector="Button.link">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="Foreground" Value="#0563C1" />
+      <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="FontSize" Value="12" />
     </Style>
