@@ -171,17 +171,12 @@
                     IsVisible="{Binding HasLastSavedPath}"
                     IsEnabled="True"
                     Click="OnOpenFolderClick" />
+            <Button Content="Clear all"
+                    FontFamily="Arial"
+                    Command="{Binding ClearAllCommand}"
+                    HorizontalAlignment="Stretch" />
           </StackPanel>
         </Border>
-
-        <TextBlock Text="Tips"
-                   FontFamily="Arial"
-                   FontWeight="SemiBold" />
-        <TextBlock FontFamily="Arial"
-                   TextWrapping="Wrap"
-                   Opacity="0.75"
-                   LineHeight="20"
-                   Text="• Choose a parent folder&#x0a;• Enter a folder name to create under it&#x0a;• Default PDF name is Francisco.pdf&#x0a;• Job description is saved as a .txt file next to the PDF&#x0a;• After Generate PDF, use Open PDF / Open folder" />
       </StackPanel>
 
       <StackPanel Grid.Row="4"

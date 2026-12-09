@@ -28,11 +28,6 @@ public static class ResumePdfExporter
 
     public static string Export(ResumeDocument resume, string outputFolder, string? fileName = null)
     {
-        if (!resume.IsValid)
-        {
-            throw new InvalidOperationException("Resume content is incomplete.");
-        }
-
         if (string.IsNullOrWhiteSpace(outputFolder))
         {
             throw new InvalidOperationException("Choose an output folder first.");
@@ -66,14 +61,18 @@ public static class ResumePdfExporter
 
                 page.Content().Column(column =>
                 {
-                    // Name
-                    column.Item().AlignCenter().Text(resume.Name)
-                        .FontFamily(font).FontSize(NameSize).Bold().FontColor(HeaderGray);
+                    if (!string.IsNullOrWhiteSpace(resume.Name))
+                    {
+                        column.Item().Text(resume.Name)
+                            .FontFamily(font).FontSize(NameSize).Bold().FontColor(HeaderGray)
+                            .AlignCenter();
+                    }
 
                     if (!string.IsNullOrWhiteSpace(resume.Headline))
                     {
-                        column.Item().PaddingTop(2).AlignCenter().Text(resume.Headline)
-                            .FontFamily(font).FontSize(HeadlineSize).Bold().FontColor(Colors.Black);
+                        column.Item().PaddingTop(2).Text(resume.Headline)
+                            .FontFamily(font).FontSize(HeadlineSize).Bold().FontColor(Colors.Black)
+                            .AlignCenter();
                     }
 
                     if (resume.ContactParts.Count > 0)
@@ -87,14 +86,20 @@ public static class ResumePdfExporter
 
                         if (primary.Count > 0)
                         {
-                            column.Item().PaddingTop(4).AlignCenter().Text(text =>
-                                WriteContactLine(text, primary, font));
+                            column.Item().PaddingTop(4).Text(text =>
+                            {
+                                text.AlignCenter();
+                                WriteContactLine(text, primary, font);
+                            });
                         }
 
                         if (urls.Count > 0)
                         {
-                            column.Item().AlignCenter().Text(text =>
-                                WriteContactLine(text, urls, font));
+                            column.Item().Text(text =>
+                            {
+                                text.AlignCenter();
+                                WriteContactLine(text, urls, font);
+                            });
                         }
                     }
 
@@ -118,7 +123,7 @@ public static class ResumePdfExporter
                             switch (block)
                             {
                                 case ParagraphBlock para:
-                                    column.Item().PaddingBottom(6).AlignLeft().Text(t => WriteRuns(t, para.Runs, font));
+                                    column.Item().PaddingBottom(6).Text(t => WriteRuns(t, para.Runs, font));
                                     break;
 
                                 case SkillBlock skill:
@@ -138,22 +143,10 @@ public static class ResumePdfExporter
                                     break;
 
                                 case JobBlock job:
-                                    column.Item().PaddingTop(10).PaddingBottom(4).Row(row =>
-                                    {
-                                        row.RelativeItem().PaddingRight(16).Text(job.Company)
-                                            .FontFamily(font).FontSize(BodySize).Bold();
-                                        row.AutoItem().AlignRight().Text(job.Location)
-                                            .FontFamily(font).FontSize(BodySize);
-                                    });
+                                    WriteSplitLine(column, job.Company, job.Location, font, leftBold: true, paddingTop: 10, paddingBottom: 4);
                                     if (!string.IsNullOrWhiteSpace(job.Title) || !string.IsNullOrWhiteSpace(job.Dates))
                                     {
-                                        column.Item().PaddingTop(6).PaddingBottom(6).Row(row =>
-                                        {
-                                            row.RelativeItem().PaddingRight(16).Text(job.Title)
-                                                .FontFamily(font).FontSize(BodySize).Bold();
-                                            row.AutoItem().AlignRight().Text(job.Dates)
-                                                .FontFamily(font).FontSize(BodySize);
-                                        });
+                                        WriteSplitLine(column, job.Title, job.Dates, font, leftBold: true, paddingTop: 6, paddingBottom: 6);
                                     }
 
                                     foreach (var bullet in job.Bullets)
@@ -191,6 +184,44 @@ public static class ResumePdfExporter
         }).GeneratePdf(path);
 
         return path;
+    }
+
+    private static void WriteSplitLine(
+        ColumnDescriptor column,
+        string? left,
+        string? right,
+        string font,
+        bool leftBold,
+        float paddingTop,
+        float paddingBottom)
+    {
+        left ??= string.Empty;
+        right ??= string.Empty;
+        if (string.IsNullOrWhiteSpace(left) && string.IsNullOrWhiteSpace(right))
+        {
+            return;
+        }
+
+        column.Item().PaddingTop(paddingTop).PaddingBottom(paddingBottom).Row(row =>
+        {
+            row.RelativeItem().PaddingRight(8).Text(text =>
+            {
+                var span = text.Span(left).FontFamily(font).FontSize(BodySize);
+                if (leftBold)
+                {
+                    span.Bold();
+                }
+            });
+
+            if (!string.IsNullOrWhiteSpace(right))
+            {
+                row.ConstantItem(180).AlignRight().Text(text =>
+                {
+                    text.AlignRight();
+                    text.Span(right).FontFamily(font).FontSize(BodySize);
+                });
+            }
+        });
     }
 
     private static void WriteContactLine(TextDescriptor text, List<ContactPart> parts, string font)

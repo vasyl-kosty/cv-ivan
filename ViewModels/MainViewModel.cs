@@ -236,6 +236,16 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void ClearAll()
+    {
+        EditorText = string.Empty;
+        _document = new StyledDocument();
+        JobDescriptionText = string.Empty;
+        FolderName = string.Empty;
+        StatusMessage = "Resume, job description, and folder name cleared.";
+    }
+
+    [RelayCommand]
     private void GeneratePdf()
     {
         string path;
