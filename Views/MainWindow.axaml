@@ -41,11 +41,7 @@
       </DockPanel>
 
       <Grid Grid.Row="2" Grid.Column="0" RowDefinitions="*,12,*">
-        <Border Background="#F4F6F8"
-                BorderBrush="#D0D7DE"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="16">
+        <Border Classes="surface">
           <Grid RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
               <TextBlock Text="Resume"
@@ -78,12 +74,7 @@
           </Grid>
         </Border>
 
-        <Border Grid.Row="2"
-                Background="#F4F6F8"
-                BorderBrush="#D0D7DE"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="16">
+        <Border Grid.Row="2" Classes="surface">
           <Grid RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
               <TextBlock Text="Job description"
@@ -120,29 +111,25 @@
       <StackPanel Grid.Row="2"
                   Grid.Column="2"
                   Spacing="14">
-        <Border Background="#F4F6F8"
-                BorderBrush="#D0D7DE"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="16">
+        <Border Classes="surface">
           <StackPanel Spacing="12">
             <TextBlock Text="Export"
                        FontFamily="Arial"
                        FontWeight="SemiBold"
                        FontSize="16" />
             <StackPanel Spacing="6">
-              <TextBlock Text="Folder name" FontFamily="Arial" Opacity="0.75" />
+              <TextBlock Text="Folder name" FontFamily="Arial" Classes="muted" />
               <TextBox Text="{Binding FolderName}"
                        FontFamily="Arial"
                        Watermark="Enter subfolder name" />
               <TextBlock Text="This folder already exists."
                          FontFamily="Arial"
-                         Foreground="#9A3412"
+                         Classes="warning"
                          TextWrapping="Wrap"
                          IsVisible="{Binding FolderAlreadyExists}" />
             </StackPanel>
             <StackPanel Spacing="6">
-              <TextBlock Text="File name" FontFamily="Arial" Opacity="0.75" />
+              <TextBlock Text="File name" FontFamily="Arial" Classes="muted" />
               <TextBox Text="{Binding FileName}"
                        FontFamily="Arial"
                        Watermark="Francisco.pdf" />
@@ -184,9 +171,9 @@
                   Grid.ColumnSpan="3"
                   Spacing="6">
         <TextBlock FontFamily="Arial"
+                   Classes="muted"
                    Text="{Binding StatusMessage}"
-                   TextWrapping="Wrap"
-                   Opacity="0.85" />
+                   TextWrapping="Wrap" />
         <Button Classes="link"
                 FontFamily="Arial"
                 HorizontalAlignment="Left"
