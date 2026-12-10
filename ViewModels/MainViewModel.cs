@@ -242,7 +242,10 @@ public partial class MainViewModel : ViewModelBase
         _document = new StyledDocument();
         JobDescriptionText = string.Empty;
         FolderName = string.Empty;
-        StatusMessage = "Resume, job description, and folder name cleared.";
+        LastSavedPath = string.Empty;
+        LastSavedFolder = string.Empty;
+        HasLastSavedPath = false;
+        StatusMessage = "Paste or type resume text, then Preview or Generate PDF.";
     }
 
     [RelayCommand]
